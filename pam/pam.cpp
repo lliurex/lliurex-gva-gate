@@ -219,11 +219,6 @@ PAM_EXTERN int pam_sm_acct_mgmt(pam_handle_t *pamh, int flags, int argc, const c
 
     status = pam_get_data(pamh,"llxgvagate.auth.status",&data);
 
-    if (!data) {
-        pam_syslog(pamh,LOG_ERR,"Cannot retrieve llxgvagate.auth.status data\n");
-        return PAM_AUTH_ERR;
-    }
-
     if (status == PAM_SUCCESS) {
         status = *((int *)data);
         pam_syslog(pamh,LOG_INFO,"Acct status:%d\n",status);
@@ -233,6 +228,11 @@ PAM_EXTERN int pam_sm_acct_mgmt(pam_handle_t *pamh, int flags, int argc, const c
             pam_info(pamh,"Password has expired\n");
 
             return PAM_ACCT_EXPIRED;
+        }
+
+        if (status == Gate::Allowed) {
+            pam_syslog(pamh,LOG_INFO,"Granting access to %s\n",user.c_str());
+            return PAM_SUCCESS;
         }
 
         /*
@@ -245,14 +245,32 @@ PAM_EXTERN int pam_sm_acct_mgmt(pam_handle_t *pamh, int flags, int argc, const c
         */
     }
     else {
-        pam_syslog(pamh,LOG_INFO,"Failed to retrieve auth.status key, maybe auth module was not called before\n");
+        pam_syslog(pamh,LOG_DEBUG,"Failed to retrieve auth.status key, maybe auth module was not called before\n");
 
-        //return PAM_USER_UNKNOWN;
-        return PAM_SUCCESS;
+        try {
+            Gate gate(log);
+
+            if (!gate.exists_db(false)) {
+                pam_syslog(pamh,LOG_INFO,"Database not present\n");
+                return PAM_USER_UNKNOWN;
+            }
+
+            edupals::variant::Variant user_data;
+            int lookup = gate.lookup_user(user,user_data);
+
+            if (lookup == Gate::Allowed) {
+                pam_syslog(pamh,LOG_INFO,"Trusting access to %s\n",user.c_str());
+                return PAM_SUCCESS;
+            }
+
+        }
+        catch (std::exception& e) {
+            return PAM_USER_UNKNOWN;
+        }
+
     }
 
-    pam_syslog(pamh,LOG_INFO,"Granting access to %s\n",user.c_str());
-    return PAM_SUCCESS;
+    return PAM_USER_UNKNOWN;
 }
 
 PAM_EXTERN int pam_sm_open_session(pam_handle_t *pamh, int flags, int argc, const char **argv)

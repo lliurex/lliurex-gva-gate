@@ -1,3 +1,10 @@
+lliurex-gva-gate (25.8.2.0) noble; urgency=medium
+
+  * Changed pam account flow
+  * added apparmour rules for shared memory access
+
+ -- Enrique Medina Gremaldos <quique@necos.es>  Mon, 07 Dec 2026 10:33:33 +0100
+
 lliurex-gva-gate (25.8.1.0) noble; urgency=medium
 
   * Huge commit of fixes, including memory leaks and unhandled situations

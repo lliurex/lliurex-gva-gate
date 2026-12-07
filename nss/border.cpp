@@ -132,7 +132,7 @@ enum nss_status _nss_llxgvaborder_getpwent_r(struct passwd* result, char* buffer
 {
     std::lock_guard<std::mutex> lock(lliurex::pmtx);
 
-    if (lliurex::pindex < 0 || static_cast<size_t>(lliurex::pindex) >= lliurex::users.size()) {
+    if (lliurex::pindex < 0 or static_cast<size_t>(lliurex::pindex) >= lliurex::users.size()) {
         return NSS_STATUS_NOTFOUND;
     }
 

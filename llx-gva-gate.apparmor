@@ -1,2 +1,3 @@
 /var/lib/llx-gva-gate/user.db rwk,
 /var/lib/llx-gva-gate/shadow.db rwk,
+/dev/shm/net.lliurex.gvagate.db rwk,
